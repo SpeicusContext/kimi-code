@@ -48,6 +48,20 @@ describe('cache TTL', () => {
       cache_control: { type: 'ephemeral', ttl: '1h' },
     });
   });
+
+  it('applies the selected TTL to tool and message markers without a system prompt', () => {
+    const request = anthropicProtocol.encode(testModule({
+      options: { cacheTtl: '1h' },
+      profile: {
+        tools: [{ name: 'example', description: 'Example tool', parameters: { type: 'object' } }],
+      },
+    }));
+
+    expect(request.params.tools?.at(-1)?.cache_control).toEqual({ type: 'ephemeral', ttl: '1h' });
+    expect(request.params.messages.at(-1)?.content.at(-1)).toMatchObject({
+      cache_control: { type: 'ephemeral', ttl: '1h' },
+    });
+  });
 });
 
 describe('Anthropic output token ceilings', () => {

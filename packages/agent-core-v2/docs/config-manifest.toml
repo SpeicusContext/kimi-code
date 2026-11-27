@@ -377,6 +377,7 @@ merge_all_available_skills = true
   # search_url: string
   # feedback_url: string
   # custom_headers: record<string, string>
+  # cache_ttl: "5m" | "1h"
   # default_model: string
   # type: string
   # api_key: string

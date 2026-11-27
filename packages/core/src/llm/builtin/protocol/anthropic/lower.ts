@@ -248,11 +248,13 @@ function applyCacheTtl(
   tools: readonly NativeTool[] | undefined,
   ttl?: '5m' | '1h',
 ) {
-  if (ttl === undefined || !Array.isArray(system)) return { system, messages, tools };
+  if (ttl === undefined) return { system, messages, tools };
   const lastMessage = messages.at(-1);
   const lastBlock = lastMessage?.content.at(-1);
   return {
-    system: system.map((block, index) => (index === system.length - 1 ? ({ ...block, cache_control: cacheControl(ttl) } as const) : block)),
+    system: Array.isArray(system)
+      ? system.map((block, index) => (index === system.length - 1 ? ({ ...block, cache_control: cacheControl(ttl) } as const) : block))
+      : system,
     messages: messages.map((message, index) =>
       index === messages.length - 1 && typeof lastBlock === 'object' && CACHEABLE_TYPES.has(lastBlock.type)
         ? { ...message, content: [...message.content.slice(0, -1), { ...lastBlock, cache_control: cacheControl(ttl) }] }
